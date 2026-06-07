@@ -1,0 +1,67 @@
+syntax = "proto3";
+package user_service;
+
+option go_package = "github.com/dkrasnykh/architecture-pro-warmhouse/apps/user_service/internal/api;user_service";
+
+import "google/protobuf/empty.proto";
+
+service UserService {
+  rpc RegisterUser(RegisterUserRequest) returns (RegisterUserResponse) {}
+  rpc LogIn(LogInRequest) returns (LogInResponse) {}
+  rpc ResetPassword(ResetPasswordRequest) returns (google.protobuf.Empty) {}
+  rpc ConfirmPassword(ConfirmPasswordRequest) returns (google.protobuf.Empty) {}
+  rpc RegisterHouse(RegisterHouseRequest) returns (RegisterHouseResponse) {}
+  rpc LinkHouse(LinkHouseRequest) returns (google.protobuf.Empty) {}
+}
+
+message RegisterUserRequest {
+    string email = 1;
+    string password = 2;
+}
+
+message RegisterUserResponse {
+    string id = 1;
+}
+
+message LogInRequest {
+    string email = 1;
+    string password = 2;
+}
+
+message LogInResponse {
+    string id = 1;
+    string token = 2;
+}
+
+message ResetPasswordRequest {
+    string email = 1;
+}
+
+message ConfirmPasswordRequest {
+    string user_id = 1;
+    string password = 2;
+    string repeatPassword = 3;
+}
+
+message Address {
+    string postal_code = 1; // Почтовый индекс
+    string region = 2; // Регион (субъект РФ)
+    string municipal_district = 3; // Район
+    string populated_place = 4; // Населенный пункт
+    string street = 5; // Улица (проспект, переулок, бульвар и т.д.)
+    string house = 6; // Дом
+    string apartment = 7; // Квартира
+}
+
+message RegisterHouseRequest {
+    Address address = 1;
+}
+
+message RegisterHouseResponse {
+    string house_id = 1;
+}
+
+message LinkHouseRequest {
+    string user_id = 1;
+    string house_id = 2;
+}

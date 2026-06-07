@@ -1,0 +1,41 @@
+@startuml
+title FitLife Container Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(SmartHomeSystem, "Smart Home System") {
+  Container(UserService, "User Service", "golang", "User service")
+  SystemDb(UserDB, "User Service DB", "PostgreSQL", "user data")
+  Container(DeviceService, "Device Service", "golang", "Device service")
+  SystemDb(DeviceDB, "User Service DB", "PostgreSQL", "device data and rules")
+  Container(DeviceStateService, "Device State Service", "golang + redis (or memcached)", "Device State Service")
+  Container(TelemetryService, "Telemetry Service", "golang", "Telemetry service")
+  Container(RuleService, "rule Service", "golang", "rule service")
+  SystemDb(RuleDB, "Rule DB", "PostgreSQL", "rules and routing")
+  SystemDb(TelemetryDB, "Telemetry DB", "ClickHouse", "device data and rules")
+
+  Container(Gateway, "gateway", "golang", "Уровень устройств")
+}
+
+System_Ext(TemperatureDevices, "Temperature Devices", "")
+System_Ext(LightDevices, "Light Devices", "")
+System_Ext(SurveillanceDevices, "Surveillance devices", "устройства для наблюдения")
+System_Ext(GatesDevices, "Gates Devices", "")
+
+Rel(UserService,UserDB,"Reads/Writes user data")
+Rel(DeviceService,DeviceDB,"Reads/Writes device data")
+Rel(TelemetryService,TelemetryDB,"Reads/Writes logs/states data")
+Rel(Gateway,DeviceStateService,"sends data via kafka")
+Rel(Gateway,TelemetryService,"sends data via kafka")
+Rel(DeviceStateService,RuleService,"sends messages about state changes via kafka")
+Rel(RuleService,RuleDB,"Reads/Writes data")
+Rel(RuleService,Gateway,"commands to activate/deactivate devices")
+
+Rel(TemperatureDevices,Gateway,"reads/writes data e.g. MQTT")
+Rel(LightDevices,Gateway,"reads/writes data e.g. MQTT")
+Rel(SurveillanceDevices,Gateway,"reads/writes data e.g. MQTT")
+Rel(GatesDevices,Gateway,"reads/writes data e.g. MQTT")
+
+@enduml

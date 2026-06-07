@@ -1,0 +1,24 @@
+@startuml
+title FitLife Context Diagram
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "A user of the smart home system")
+Person(admin, "Administrator", "A sensors manager")
+
+System(SmartHomeSystem, "Smart Home System", "System managing memberships, schedules, and payments")
+
+System_Ext(temperature, "temperature service", "External bank for processing payments")
+
+System_Ext(sersor1, "sersor1", "sersor 1")
+System_Ext(sersor2, "sersor2", "sersor 2")
+
+Rel(user, SmartHomeSystem, "Uses the system")
+Rel(admin, SmartHomeSystem,"Manages the system")
+Rel(SmartHomeSystem, temperature, "Processes payments")
+Rel(temperature, sersor1, "Processes payments")
+Rel(temperature, sersor2, "Processes payments")
+Rel(sersor1, temperature, "Processes payments")
+Rel(sersor2, temperature, "Processes payments")
+
+@enduml

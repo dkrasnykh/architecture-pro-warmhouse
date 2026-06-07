@@ -1,0 +1,61 @@
+syntax = "proto3";
+package device_service;
+
+option go_package = "github.com/dkrasnykh/architecture-pro-warmhouse/apps/device_service/internal/api;device_service";
+
+import "google/protobuf/empty.proto";
+
+service UserService {
+  rpc CreateDevice(CreateDeviceRequest) returns (CreateDeviceResponse) {}
+  // создаёт сценарий: автоматическое включение (отключение утройств), если значение датчика достигает порога
+  // Например: включить кондиционер, если температура в помещении достигла 23 градусов
+  rpc CreateRule(CreateRuleRequest) returns (CreateRuleResponse) {}
+
+  // включение / отключение утройства вручную через Умный дом
+  // TODO добавить другие действия (изменить значение датчика, например)
+  rpc ApplyDeviceAction(ApplyDeviceActionRequest) returns (google.protobuf.Empty) {}
+}
+
+enum DeviceType {
+  DEVICE_TYPE_SENSOR = 0;
+  DEVICE_TYPE_RELAY = 1;
+}
+
+message CreateDeviceRequest {
+  string name = 1;
+  DeviceType type = 2;
+  string house_id = 3; // дом привязан к пользователю в микроcервисе user_service
+  string serial_number = 4;
+  optional int32 state = 5;
+  optional float value = 6;
+}
+
+message CreateDeviceResponse {
+  string id = 1;
+}
+
+enum DeviceAction {
+  DEVICE_ACTION_ACTIVATE = 0;
+  DEVICE_ACTION_DEACTIVATE = 1;
+}
+
+message Rule {
+  string device_id = 1;
+  DeviceAction action = 2;
+}
+
+message CreateRuleRequest {
+  string device_id = 1;
+  float value_from = 2;
+  float value_to = 3;
+  repeated Rule rules = 4;
+}
+
+message CreateRuleResponse {
+  string rule_id = 1;
+}
+
+message ApplyDeviceActionRequest {
+  string device_id = 1;
+  DeviceAction action = 2;
+}

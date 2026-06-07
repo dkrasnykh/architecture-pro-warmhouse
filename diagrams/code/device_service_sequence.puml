@@ -1,0 +1,48 @@
+@startuml
+actor user
+box "device service" #LightCyan
+participant "rules\nhandler"
+participant "device\nhandler"
+Control "state\ncache"
+database storage
+participant "rules\nservice"
+queue queue
+collections "(goroutines)\ndevice\nactivator"
+participant consumer
+end box
+Control gateway
+autonumber
+gateway -> consumer : kafka msg
+consumer -> consumer: filter messages
+consumer -> "rules\nservice": sensor updates
+"rules\nservice" -> "state\ncache": is updates exists ?
+"state\ncache" --> "rules\nservice": true
+"rules\nservice" -> "state\ncache": update state
+"rules\nservice" -> storage: update state
+"rules\nservice" -> storage: get sensor rules
+storage --> "rules\nservice": list of rules
+"rules\nservice" -> "rules\nservice":
+note right
+    filter rules and extract actions from rule
+end note
+loop len(actions) times
+    "rules\nservice" -> queue: push every action in queue
+end
+queue -> "(goroutines)\ndevice\nactivator": worker task handle action\nin separate goroutine
+"(goroutines)\ndevice\nactivator" -> gateway: activate (deactivate)\ndevice (relay) grpc req
+autonumber 1
+user -> "rules\nhandler": create rule
+"rules\nhandler" -> storage: create rule
+storage --> "rules\nhandler": ok
+"rules\nhandler" --> user: grpc: ok
+autonumber 1
+user -> "device\nhandler": create device
+"device\nhandler" -> storage: create device
+storage --> "rules\nhandler": ok
+"rules\nhandler" --> user: grpc: ok
+autonumber 1
+user -> "device\nhandler": activate/deactivate device
+"device\nhandler" -> queue: push activate(deactivate) action task in queue
+queue -> "(goroutines)\ndevice\nactivator": worker task handle action\nin separate goroutine
+"(goroutines)\ndevice\nactivator" -> gateway: activate (deactivate)\ndevice (relay) grpc req
+@enduml

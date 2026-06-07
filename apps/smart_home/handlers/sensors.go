@@ -18,13 +18,15 @@ import (
 type SensorHandler struct {
 	DB                 *db.DB
 	TemperatureService *services.TemperatureService
+	DeviceService      *services.DeviceService
 }
 
 // NewSensorHandler creates a new SensorHandler
-func NewSensorHandler(db *db.DB, temperatureService *services.TemperatureService) *SensorHandler {
+func NewSensorHandler(db *db.DB, temperatureService *services.TemperatureService, deviceService *services.DeviceService) *SensorHandler {
 	return &SensorHandler{
 		DB:                 db,
 		TemperatureService: temperatureService,
+		DeviceService:      deviceService,
 	}
 }
 
@@ -142,6 +144,11 @@ func (h *SensorHandler) CreateSensor(c *gin.Context) {
 		return
 	}
 
+	// апдейт в новой сервис управления устройствами
+	if err = h.DeviceService.SendUpdates(sensor); err != nil {
+		log.Printf("failed to send updates to device service error: %s", err.Error())
+	}
+
 	c.JSON(http.StatusCreated, sensor)
 }
 
@@ -163,6 +170,11 @@ func (h *SensorHandler) UpdateSensor(c *gin.Context) {
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
+	}
+
+	// апдейт в новой сервис управления устройствами
+	if err = h.DeviceService.SendUpdates(sensor); err != nil {
+		log.Printf("failed to send updates to device service error: %s", err.Error())
 	}
 
 	c.JSON(http.StatusOK, sensor)
@@ -207,6 +219,11 @@ func (h *SensorHandler) UpdateSensorValue(c *gin.Context) {
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
+	}
+
+	// апдейт в новой сервис управления устройствами
+	if err = h.DeviceService.SendUpdates(models.Sensor{ID: id, Status: request.Status, Value: request.Value}); err != nil {
+		log.Printf("failed to send updates to device service error: %s", err.Error())
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Sensor value updated successfully"})
